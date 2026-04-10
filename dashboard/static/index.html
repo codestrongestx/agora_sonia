@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agora Voice Agent - Customer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #faf5ff 0%, #ede9fe 30%, #e0f2fe 70%, #f0fdf4 100%);
+      color: #334155;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a78bfa;
+      margin-bottom: 1rem;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+
+    /* Status badges */
+    .status-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 500;
+      padding: 0.25rem 0.65rem;
+      border-radius: 100px;
+      background: #f1f5f9;
+      color: #94a3b8;
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s ease;
+    }
+
+    .badge.active {
+      background: linear-gradient(135deg, #dcfce7, #d1fae5);
+      color: #16a34a;
+      border-color: #bbf7d0;
+    }
+
+    /* Form */
+    .form-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+      align-items: center;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      min-width: 65px;
+      color: #64748b;
+    }
+
+    input, select {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      color: #334155;
+      font-size: 0.85rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+
+    button {
+      flex: 1;
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.01em;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-join {
+      background: linear-gradient(135deg, #86efac, #4ade80);
+      color: #166534;
+    }
+
+    .btn-leave {
+      background: linear-gradient(135deg, #fca5a5, #f87171);
+      color: #7f1d1d;
+    }
+
+    .btn-agent-start {
+      background: linear-gradient(135deg, #a5b4fc, #818cf8);
+      color: #312e81;
+    }
+
+    .btn-agent-stop {
+      background: linear-gradient(135deg, #fdba74, #fb923c);
+      color: #7c2d12;
+    }
+
+    .btn-cam {
+      background: linear-gradient(135deg, #c4b5fd, #a78bfa);
+      color: #3b0764;
+    }
+
+    /* Camera */
+    .camera-container {
+      position: relative;
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      border: 1px solid #e2e8f0;
+    }
+
+    #camera-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    #camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      gap: 0.5rem;
+    }
+
+    #camera-placeholder::before {
+      content: '';
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      border: 2px dashed #cbd5e1;
+    }
+
+    canvas { display: none; }
+
+    /* Avatar */
+    .avatar-container {
+      position: relative;
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      border: 1px solid #bae6fd;
+    }
+
+    #avatar-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #avatar-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #7dd3fc;
+      font-size: 0.85rem;
+      gap: 0.5rem;
+    }
+
+    #avatar-placeholder::before {
+      content: '';
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      border: 2px dashed #7dd3fc;
+    }
+
+    /* Emotion bars */
+    .emotion-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .emotion-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .emotion-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      min-width: 105px;
+      color: #64748b;
+      text-transform: capitalize;
+    }
+
+    .emotion-bar-bg {
+      flex: 1;
+      height: 10px;
+      background: #f1f5f9;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .emotion-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      min-width: 0;
+      opacity: 0.85;
+    }
+
+    .emotion-value {
+      font-size: 0.7rem;
+      font-weight: 500;
+      min-width: 42px;
+      text-align: right;
+      color: #94a3b8;
+    }
+
+    .emotion-placeholder {
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+
+    /* Transcript */
+    #transcript {
+      max-height: 300px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    #transcript::-webkit-scrollbar { width: 4px; }
+    #transcript::-webkit-scrollbar-track { background: transparent; }
+    #transcript::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+
+    .msg {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .msg:last-child { border-bottom: none; }
+
+    .msg .role {
+      font-weight: 600;
+      margin-right: 0.5rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .msg .role.user { color: #10b981; }
+    .msg .role.assistant { color: #8b5cf6; }
+
+    /* Log */
+    #log {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      max-height: 100px;
+      overflow-y: auto;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    #log::-webkit-scrollbar { width: 3px; }
+    #log::-webkit-scrollbar-track { background: transparent; }
+    #log::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 3px; }
+
+    #log div { padding: 0.15rem 0; }
+
+    /* Perception Analysis */
+    .perception-card {
+      display: none;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .perception-card.visible { display: block; }
+
+    .perception-card h2 {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 0.85rem;
+    }
+
+    .report-loading {
+      text-align: center;
+      padding: 2rem;
+      color: #a78bfa;
+      font-size: 0.85rem;
+    }
+
+    .report-loading .spinner {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border: 3px solid #ede9fe;
+      border-top: 3px solid #8b5cf6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 0.75rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .report-content {
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: #475569;
+    }
+
+    .report-content h3 {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #7c3aed;
+      margin-top: 1.25rem;
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .report-content h3:first-child { margin-top: 0; }
+
+    .report-content p {
+      margin-bottom: 0.5rem;
+    }
+
+    .report-stats {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.6rem 1rem;
+      background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+      border-radius: 12px;
+      border: 1px solid #e9d5ff;
+      min-width: 90px;
+    }
+
+    .stat-pill .stat-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #7c3aed;
+    }
+
+    .stat-pill .stat-label {
+      font-size: 0.6rem;
+      color: #a78bfa;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.15rem;
+    }
+
+    .btn-report {
+      background: linear-gradient(135deg, #c4b5fd, #a78bfa);
+      color: #3b0764;
+      margin-top: 0.5rem;
+    }
+
+    /* Scorecard */
+    .scorecard-card {
+      display: none;
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .scorecard-card.visible { display: block; }
+
+    .scorecard-card h2 {
+      background: linear-gradient(135deg, #16a34a, #059669);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 0.85rem;
+    }
+
+    .scorecard-overall {
+      text-align: center;
+      padding: 1.25rem 0;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .overall-score-ring {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .overall-score-ring.score-high {
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      color: #16a34a;
+      border: 3px solid #86efac;
+    }
+
+    .overall-score-ring.score-mid {
+      background: linear-gradient(135deg, #fef9c3, #fde68a);
+      color: #ca8a04;
+      border: 3px solid #fde68a;
+    }
+
+    .overall-score-ring.score-low {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      color: #dc2626;
+      border: 3px solid #fca5a5;
+    }
+
+    .overall-label {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .scorecard-highlights {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .highlight-box {
+      flex: 1;
+      padding: 0.75rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    .highlight-box.strength {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .highlight-box.improvement {
+      background: linear-gradient(135deg, #fefce8, #fef9c3);
+      border: 1px solid #fde68a;
+      color: #854d0e;
+    }
+
+    .highlight-box .highlight-title {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+      opacity: 0.7;
+    }
+
+    .scorecard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .score-item {
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      transition: box-shadow 0.2s;
+    }
+
+    .score-item:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .score-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+    }
+
+    .score-item-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .score-item-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 8px;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    .score-item-badge.high { background: #dcfce7; color: #16a34a; }
+    .score-item-badge.mid { background: #fef9c3; color: #ca8a04; }
+    .score-item-badge.low { background: #fee2e2; color: #dc2626; }
+
+    .score-item-bar {
+      height: 6px;
+      background: #f1f5f9;
+      border-radius: 100px;
+      overflow: hidden;
+      margin-bottom: 0.4rem;
+    }
+
+    .score-item-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .score-item-bar-fill.high { background: linear-gradient(90deg, #86efac, #4ade80); }
+    .score-item-bar-fill.mid { background: linear-gradient(90deg, #fde68a, #fbbf24); }
+    .score-item-bar-fill.low { background: linear-gradient(90deg, #fca5a5, #f87171); }
+
+    .score-item-feedback {
+      font-size: 0.72rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      .scorecard-grid { grid-template-columns: 1fr; }
+      .scorecard-highlights { flex-direction: column; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr; }
+      body { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Agora Voice Agent - Customer</h1>
+    <p>Real-time voice AI with emotion analysis</p>
+  </div>
+
+  <div class="layout">
+    <!-- Controls (full width) -->
+      <div class="card full-width">
+        <h2>Connection</h2>
+        <div class="status-bar">
+          <span id="badge-rtc" class="badge">RTC: Off</span>
+          <span id="badge-mic" class="badge">Mic: Off</span>
+          <span id="badge-cam" class="badge">Cam: Off</span>
+          <span id="badge-agent" class="badge">Agent: Off</span>
+          <span id="badge-hume" class="badge">Hume: Off</span>
+          <span id="badge-avatar" class="badge">Avatar: Off</span>
+        </div>
+        <input id="channel" type="hidden" value="test" />
+        <input id="voice" type="hidden" value="alloy" />
+        <div class="btn-row">
+          <button id="btn-join" class="btn-join" onclick="joinChannel()">Join</button>
+          <button id="btn-leave" class="btn-leave" onclick="leaveChannel()" disabled>Leave</button>
+          <button id="btn-cam" class="btn-cam" onclick="toggleCamera()">Start Cam</button>
+        </div>
+        <div class="btn-row">
+          <button id="btn-start-agent" class="btn-agent-start" onclick="startAgent()">Start Agent</button>
+          <button id="btn-stop-agent" class="btn-agent-stop" onclick="stopAgent()" disabled>Stop Agent</button>
+        </div>
+      </div>
+
+    <!-- Avatar + Camera side by side -->
+    <div class="card">
+      <h2>AI Customer Avatar</h2>
+      <div class="avatar-container">
+        <video id="avatar-video" autoplay playsinline></video>
+        <div id="avatar-placeholder">Avatar inactive — starts with agent</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Camera Preview</h2>
+      <div class="camera-container">
+        <video id="camera-preview" autoplay playsinline muted></video>
+        <div id="camera-placeholder">Camera off</div>
+      </div>
+      <canvas id="capture-canvas" width="640" height="480"></canvas>
+    </div>
+
+    <!-- Emotions side by side -->
+    <div class="card">
+      <h2>Facial Expressions</h2>
+      <div id="face-emotions" class="emotion-bars">
+        <div class="emotion-placeholder">Start camera to see facial emotions</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Voice Prosody</h2>
+      <div id="prosody-emotions" class="emotion-bars">
+        <div class="emotion-placeholder">Start speaking to see voice emotions</div>
+      </div>
+    </div>
+
+    <!-- Transcript (full width) -->
+    <div class="card full-width">
+      <h2>Conversation</h2>
+      <div id="transcript"></div>
+    </div>
+
+    <!-- Sales Scorecard (full width, hidden until session ends) -->
+    <div id="scorecard-card" class="card full-width scorecard-card">
+      <h2>Sales Performance Scorecard</h2>
+      <div id="scorecard-content"></div>
+    </div>
+
+    <!-- Perception Analysis (full width, hidden until session ends) -->
+    <div id="perception-card" class="card full-width perception-card">
+      <h2>Perception Analysis</h2>
+      <div id="perception-content">
+        <div class="report-loading">
+          <div class="spinner"></div>
+          <div>Generating perception analysis...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log (full width) -->
+    <div class="card full-width">
+      <h2>System Log</h2>
+      <div id="log"></div>
+    </div>
+  </div>
+
+  <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js"></script>
+  <script src="https://unpkg.com/@heygen/liveavatar-web-sdk@0.0.13/dist/index.umd.js"></script>
+  <script>
+    // LiveAvatar globals (from UMD bundle)
+    let avatarSession = null;
+    let avatarReady = false;
+
+    async function initAvatar() {
+      if (typeof LiveAvatarWebSDK === 'undefined' && typeof window.LiveAvatarSession === 'undefined') {
+        console.warn('LiveAvatar SDK not loaded');
+        log('LiveAvatar SDK not available — skipping avatar');
+        return;
+      }
+
+      try {
+        log('Requesting LiveAvatar token...');
+        const res = await fetch('/avatar_token', { method: 'POST' });
+        const data = await res.json();
+        if (data.status !== 'ok') {
+          log('Avatar token error: ' + data.message);
+          return;
+        }
+
+        // SDK may expose as LiveAvatarWebSDK.LiveAvatarSession or directly
+        const SessionClass = (typeof LiveAvatarWebSDK !== 'undefined')
+          ? LiveAvatarWebSDK.LiveAvatarSession
+          : window.LiveAvatarSession;
+
+        if (!SessionClass) {
+          log('LiveAvatarSession class not found in SDK');
+          console.log('SDK exports:', typeof LiveAvatarWebSDK !== 'undefined' ? Object.keys(LiveAvatarWebSDK) : 'none');
+          return;
+        }
+
+        avatarSession = new SessionClass(data.token);
+
+        // Session events
+        const SessionEvent = (typeof LiveAvatarWebSDK !== 'undefined')
+          ? LiveAvatarWebSDK.SessionEvent
+          : window.SessionEvent;
+
+        if (SessionEvent) {
+          avatarSession.on(SessionEvent.SESSION_STREAM_READY, () => {
+            const videoEl = document.getElementById('avatar-video');
+            avatarSession.attach(videoEl);
+            document.getElementById('avatar-placeholder').style.display = 'none';
+            avatarReady = true;
+            setBadge('badge-avatar', 'Avatar: On', true);
+            log('Avatar stream ready');
+          });
+
+          avatarSession.on(SessionEvent.SESSION_DISCONNECTED, () => {
+            avatarReady = false;
+            setBadge('badge-avatar', 'Avatar: Off', false);
+            document.getElementById('avatar-placeholder').style.display = 'flex';
+            log('Avatar disconnected');
+          });
+        }
+
+        log('Starting avatar session...');
+        await avatarSession.start();
+        log('Avatar session started');
+
+      } catch (err) {
+        log('Avatar error: ' + err.message);
+        console.error('Avatar init error:', err);
+      }
+    }
+
+    async function stopAvatar() {
+      if (avatarSession) {
+        try {
+          await avatarSession.stop();
+        } catch (e) {}
+        avatarSession = null;
+        avatarReady = false;
+        setBadge('badge-avatar', 'Avatar: Off', false);
+        document.getElementById('avatar-video').srcObject = null;
+        document.getElementById('avatar-placeholder').style.display = 'flex';
+        log('Avatar stopped');
+      }
+    }
+
+    function queueAvatarAudio(b64Chunk) {
+      if (!avatarSession || !avatarReady) return;
+      try {
+        avatarSession.repeatAudio(b64Chunk);
+      } catch (e) {
+        // Silently ignore if avatar can't accept audio yet
+      }
+    }
+  </script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    let client = null;
+    let localAudioTrack = null;
+    let joined = false;
+    let cameraStream = null;
+    let cameraInterval = null;
+    let humeWs = null;
+
+    // Pastel emotion colors
+    const EMOTION_COLORS = {
+      joy: '#fbbf24', happiness: '#fbbf24', amusement: '#f59e0b',
+      sadness: '#93c5fd', grief: '#60a5fa',
+      anger: '#fca5a5', rage: '#f87171',
+      fear: '#d8b4fe', anxiety: '#c084fc', horror: '#a855f7',
+      surprise: '#86efac', 'surprise (positive)': '#86efac', 'surprise (negative)': '#fdba74',
+      disgust: '#bef264',
+      contempt: '#fdba74',
+      interest: '#67e8f9',
+      confusion: '#fda4af',
+      desire: '#f9a8d4',
+      excitement: '#fcd34d',
+      love: '#f9a8d4',
+      pride: '#fde68a',
+      shame: '#cbd5e1',
+      guilt: '#94a3b8',
+      embarrassment: '#d6bcab',
+      boredom: '#cbd5e1',
+      concentration: '#a5b4fc',
+      contemplation: '#c4b5fd',
+      determination: '#86efac',
+      disappointment: '#d6bcab',
+      distress: '#fca5a5',
+      empathic_pain: '#fca5a5',
+      nostalgia: '#d6bcab',
+      relief: '#86efac',
+      satisfaction: '#a7f3d0',
+      tiredness: '#cbd5e1',
+      triumph: '#fde68a',
+      admiration: '#99f6e4', adoration: '#f9a8d4', calmness: '#a7f3d0',
+      realization: '#93c5fd', sympathy: '#c4b5fd', awkwardness: '#d6bcab',
+      craving: '#fdba74', entrancement: '#d8b4fe', aesthetic_appreciation: '#e9d5ff',
+      doubt: '#cbd5e1', ecstasy: '#fde68a', envy: '#86efac',
+      contentment: '#a7f3d0',
+    };
+
+    function getEmotionColor(name) {
+      const key = name.toLowerCase().replace(/ /g, '_');
+      return EMOTION_COLORS[key] || EMOTION_COLORS[name.toLowerCase()] || '#c4b5fd';
+    }
+
+    function log(msg) {
+      const el = $('log');
+      const ts = new Date().toLocaleTimeString();
+      el.innerHTML += `<div>${ts} — ${msg}</div>`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function setBadge(id, label, active) {
+      const el = $(id);
+      el.textContent = label;
+      el.classList.toggle('active', active);
+    }
+
+    function addTranscript(role, text) {
+      const el = $('transcript');
+      el.innerHTML += `<div class="msg"><span class="role ${role}">${role}:</span>${text}</div>`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function renderEmotions(containerId, emotions) {
+      const el = $(containerId);
+      if (!emotions || Object.keys(emotions).length === 0) return;
+
+      el.innerHTML = '';
+      for (const [name, score] of Object.entries(emotions)) {
+        const pct = (score * 100).toFixed(1);
+        const color = getEmotionColor(name);
+        el.innerHTML += `
+          <div class="emotion-row">
+            <span class="emotion-label">${name}</span>
+            <div class="emotion-bar-bg">
+              <div class="emotion-bar-fill" style="width: ${pct}%; background: ${color};"></div>
+            </div>
+            <span class="emotion-value">${pct}%</span>
+          </div>`;
+      }
+    }
+
+    function connectHumeWs() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      humeWs = new WebSocket(`${proto}//${location.host}/ws`);
+
+      humeWs.onopen = () => {
+        setBadge('badge-hume', 'Hume: On', true);
+        log('Hume WebSocket connected');
+      };
+
+      humeWs.onmessage = (evt) => {
+        const msg = JSON.parse(evt.data);
+        if (msg.type === 'face') {
+          renderEmotions('face-emotions', msg.data?.emotions);
+        } else if (msg.type === 'prosody') {
+          renderEmotions('prosody-emotions', msg.data?.emotions);
+        } else if (msg.type === 'avatar_audio') {
+          queueAvatarAudio(msg.data);
+        } else if (msg.type === 'init') {
+          if (msg.face) renderEmotions('face-emotions', msg.face.emotions);
+          if (msg.prosody) renderEmotions('prosody-emotions', msg.prosody.emotions);
+        }
+      };
+
+      humeWs.onclose = () => {
+        setBadge('badge-hume', 'Hume: Off', false);
+        log('Hume WebSocket disconnected');
+        setTimeout(connectHumeWs, 2000);
+      };
+
+      humeWs.onerror = () => { humeWs.close(); };
+    }
+
+    async function toggleCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+        $('camera-preview').srcObject = null;
+        $('camera-placeholder').style.display = 'flex';
+        clearInterval(cameraInterval);
+        cameraInterval = null;
+        setBadge('badge-cam', 'Cam: Off', false);
+        $('btn-cam').textContent = 'Start Cam';
+        log('Camera stopped');
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480 }
+        });
+        $('camera-preview').srcObject = cameraStream;
+        $('camera-placeholder').style.display = 'none';
+        setBadge('badge-cam', 'Cam: On', true);
+        $('btn-cam').textContent = 'Stop Cam';
+        log('Camera started');
+
+        const canvas = $('capture-canvas');
+        const ctx = canvas.getContext('2d');
+        const video = $('camera-preview');
+
+        cameraInterval = setInterval(() => {
+          if (!humeWs || humeWs.readyState !== WebSocket.OPEN) return;
+          if (video.videoWidth === 0) return;
+          ctx.drawImage(video, 0, 0, 640, 480);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+          const b64 = dataUrl.split(',')[1];
+          humeWs.send(JSON.stringify({ type: 'video_frame', data: b64 }));
+        }, 500);
+      } catch (err) {
+        log(`Camera error: ${err.message}`);
+      }
+    }
+
+    async function joinChannel() {
+      const channel = $('channel').value.trim();
+      if (!channel) return alert('Enter a channel name');
+
+      try {
+        log('Requesting token...');
+        const tokenRes = await fetch('/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel_name: channel, uid: 0 }),
+        });
+        const tokenData = await tokenRes.json();
+
+        client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+
+        client.on('user-published', async (user, mediaType) => {
+          if (mediaType === 'audio') {
+            const remoteTrack = await client.subscribe(user, 'audio');
+            remoteTrack.play();
+            log(`Subscribed to audio from user ${user.uid}`);
+          }
+        });
+
+        client.on('user-unpublished', (user, mediaType) => {
+          if (mediaType === 'audio') log(`User ${user.uid} stopped audio`);
+        });
+
+        client.on('user-joined', user => log(`User ${user.uid} joined`));
+        client.on('user-left', user => log(`User ${user.uid} left`));
+
+        client.on('stream-message', (uid, data) => {
+          try {
+            const text = new TextDecoder().decode(data);
+            const parts = text.split('|');
+            if (parts.length >= 4) {
+              const b64 = parts.slice(3).join('|');
+              const decoded = atob(b64);
+              const parsed = JSON.parse(decoded);
+              if (parsed.role && parsed.text) addTranscript(parsed.role, parsed.text);
+            }
+          } catch (e) {}
+        });
+
+        await client.join(tokenData.app_id, channel, tokenData.token, tokenData.uid || null);
+        log(`Joined channel: ${channel}`);
+        setBadge('badge-rtc', 'RTC: On', true);
+
+        localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack({
+          encoderConfig: { sampleRate: 24000, stereo: false },
+        });
+        await client.publish(localAudioTrack);
+        setBadge('badge-mic', 'Mic: On', true);
+        log('Mic published');
+
+        joined = true;
+        $('btn-join').disabled = true;
+        $('btn-leave').disabled = false;
+      } catch (err) {
+        log(`Join error: ${err.message}`);
+        console.error(err);
+      }
+    }
+
+    async function leaveChannel() {
+      try {
+        if (localAudioTrack) { localAudioTrack.stop(); localAudioTrack.close(); localAudioTrack = null; }
+        if (client) { await client.leave(); client = null; }
+        joined = false;
+        setBadge('badge-rtc', 'RTC: Off', false);
+        setBadge('badge-mic', 'Mic: Off', false);
+        $('btn-join').disabled = false;
+        $('btn-leave').disabled = true;
+        log('Left channel');
+      } catch (err) {
+        log(`Leave error: ${err.message}`);
+      }
+    }
+
+    async function startAgent() {
+      const channel = $('channel').value.trim();
+      const voice = $('voice').value;
+      if (!channel) return alert('Enter a channel name');
+
+      try {
+        // Hide previous reports
+        $('perception-card').classList.remove('visible');
+        $('scorecard-card').classList.remove('visible');
+
+        log('Starting agent...');
+        const res = await fetch('/start_agent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel_name: channel, uid: 12345, voice }),
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setBadge('badge-agent', 'Agent: On', true);
+          $('btn-start-agent').disabled = true;
+          $('btn-stop-agent').disabled = false;
+          log('Agent started');
+          // Start HeyGen avatar
+          initAvatar();
+        } else {
+          log(`Agent start failed: ${data.message}`);
+        }
+      } catch (err) {
+        log(`Agent start error: ${err.message}`);
+      }
+    }
+
+    async function stopAgent() {
+      const channel = $('channel').value.trim();
+      try {
+        log('Stopping agent...');
+        const res = await fetch('/stop_agent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel_name: channel }),
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setBadge('badge-agent', 'Agent: Off', false);
+          $('btn-start-agent').disabled = false;
+          $('btn-stop-agent').disabled = true;
+          log('Agent stopped');
+          // Stop HeyGen avatar
+          stopAvatar();
+          // Trigger perception analysis
+          generatePerceptionReport();
+        } else {
+          log(`Agent stop failed: ${data.message}`);
+        }
+      } catch (err) {
+        log(`Agent stop error: ${err.message}`);
+      }
+    }
+
+    async function generatePerceptionReport() {
+      const card = $('perception-card');
+      const content = $('perception-content');
+
+      // Show card with loading state
+      card.classList.add('visible');
+      content.innerHTML = `
+        <div class="report-loading">
+          <div class="spinner"></div>
+          <div>Generating perception analysis...</div>
+        </div>`;
+
+      // Scroll to the card
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        log('Generating perception analysis report...');
+        const res = await fetch('/session_report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const data = await res.json();
+
+        if (data.status === 'ok') {
+          const stats = data.stats;
+          const duration = formatDuration(stats.duration_seconds);
+
+          // Render scorecard
+          if (data.scorecard) {
+            renderScorecard(data.scorecard);
+          }
+
+          // Convert markdown to simple HTML
+          const reportHtml = markdownToHtml(data.report);
+
+          content.innerHTML = `
+            <div class="report-stats">
+              <div class="stat-pill">
+                <span class="stat-value">${duration}</span>
+                <span class="stat-label">Duration</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-value">${stats.transcript_count}</span>
+                <span class="stat-label">Messages</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-value">${stats.face_readings_count}</span>
+                <span class="stat-label">Face Readings</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-value">${stats.prosody_readings_count}</span>
+                <span class="stat-label">Voice Readings</span>
+              </div>
+            </div>
+            <div class="report-content">${reportHtml}</div>`;
+
+          log('Perception analysis complete');
+        } else {
+          content.innerHTML = `<div class="report-loading" style="color: #f87171;">${data.message || 'Failed to generate report'}</div>`;
+          log(`Report error: ${data.message}`);
+        }
+      } catch (err) {
+        content.innerHTML = `<div class="report-loading" style="color: #f87171;">Error: ${err.message}</div>`;
+        log(`Report error: ${err.message}`);
+      }
+    }
+
+    function formatDuration(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return m > 0 ? `${m}m ${s}s` : `${s}s`;
+    }
+
+    const SCORECARD_LABELS = {
+      greeting_first_impression: 'Greeting & First Impression',
+      needs_discovery: 'Needs Discovery',
+      product_knowledge: 'Product Knowledge & Recommendations',
+      objection_handling: 'Objection Handling & Adaptability',
+      upselling_cross_selling: 'Upselling & Cross-Selling',
+      communication_rapport: 'Communication & Rapport',
+      closing_next_steps: 'Closing & Next Steps',
+      policy_process_compliance: 'Policy & Process Compliance',
+    };
+
+    function scoreClass(score) {
+      if (score >= 7) return 'high';
+      if (score >= 4) return 'mid';
+      return 'low';
+    }
+
+    function renderScorecard(sc) {
+      const card = $('scorecard-card');
+      const content = $('scorecard-content');
+      const cls = scoreClass(sc.overall_score);
+
+      let itemsHtml = '';
+      for (const [key, label] of Object.entries(SCORECARD_LABELS)) {
+        const item = sc[key];
+        if (!item) continue;
+        const s = item.score;
+        const c = scoreClass(s);
+        itemsHtml += `
+          <div class="score-item">
+            <div class="score-item-header">
+              <span class="score-item-name">${label}</span>
+              <span class="score-item-badge ${c}">${s}/10</span>
+            </div>
+            <div class="score-item-bar">
+              <div class="score-item-bar-fill ${c}" style="width: ${s * 10}%;"></div>
+            </div>
+            <div class="score-item-feedback">${item.feedback}</div>
+          </div>`;
+      }
+
+      content.innerHTML = `
+        <div class="scorecard-overall">
+          <div class="overall-score-ring ${cls}">${sc.overall_score}</div>
+          <div class="overall-label">Overall Score out of 10</div>
+        </div>
+        <div class="scorecard-highlights">
+          <div class="highlight-box strength">
+            <div class="highlight-title">Top Strength</div>
+            ${sc.top_strength || 'N/A'}
+          </div>
+          <div class="highlight-box improvement">
+            <div class="highlight-title">Area for Improvement</div>
+            ${sc.top_improvement || 'N/A'}
+          </div>
+        </div>
+        <div class="scorecard-grid">${itemsHtml}</div>`;
+
+      card.classList.add('visible');
+    }
+
+    function markdownToHtml(md) {
+      return md
+        .replace(/### (.+)/g, '<h3>$1</h3>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br>')
+        .replace(/^/, '<p>')
+        .replace(/$/, '</p>')
+        .replace(/<p><h3>/g, '<h3>')
+        .replace(/<\/h3><\/p>/g, '</h3>')
+        .replace(/<p><\/p>/g, '');
+    }
+
+    connectHumeWs();
+  </script>
+</body>
+</html>

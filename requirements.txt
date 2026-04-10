@@ -1,0 +1,7 @@
+agora-realtime-ai-api>=1.1.0
+openai>=1.37.0
+fastapi>=0.110.0
+uvicorn>=0.27.0
+python-dotenv>=1.0.0
+aiohttp>=3.10.0
+hume>=0.13.0
